@@ -33,16 +33,18 @@ const pattern = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
 const seen = new Set<string>();
 let account: string | null = null;
 
-for (const post of posts) {
+for (const [index, post] of posts.entries()) {
   if (typeof post !== 'string' || !pattern.test(post)) {
-    fail(`not an X post URL: ${String(post)}`);
+    fail(`posts[${index}] is not an X post URL: ${String(post)}`);
   }
-  if (seen.has(post)) fail(`duplicate post: ${post}`);
+  if (seen.has(post)) fail(`posts[${index}] duplicates an earlier post: ${post}`);
   seen.add(post);
 
   const handle = post.split('/')[3].toLowerCase();
   if (account === null) account = handle;
-  else if (handle !== account) fail('posts span more than one account');
+  else if (handle !== account) {
+    fail(`posts[${index}] is from @${handle}, but earlier posts are from @${account}`);
+  }
 }
 
 mkdirSync(outputDir, { recursive: true });
